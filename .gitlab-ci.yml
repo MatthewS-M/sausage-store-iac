@@ -1,6 +1,7 @@
 # Пайплайн запускается вручную (Build → Pipelines → Run pipeline) с выбором:
 #   OPERATION = terraform | ansible | k8s
 #   TF_ACTION = plan | apply | destroy   (используется только при OPERATION=terraform)
+#   CHART_ONLY = true — при OPERATION=k8s только упаковать чарт, без пересборки образов
 #
 # Переменные проекта (Settings → CI/CD → Variables):
 #   AUTHORIZED_KEY           base64 от authorized_key.json сервисного аккаунта (masked)
@@ -36,6 +37,12 @@ variables:
       - "plan"
       - "apply"
       - "destroy"
+  CHART_ONLY:
+    description: "k8s: package Helm chart without rebuilding images"
+    value: "false"
+    options:
+      - "false"
+      - "true"
   TF_ROOT: ${CI_PROJECT_DIR}/infra
   TF_STATE_NAME: tfstate
   TF_HTTP_ADDRESS: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}
@@ -207,7 +214,7 @@ build-and-push-images:
         retry docker push --all-tags ${DOCKER_USER}/sausage-${app}
       done
   rules:
-    - if: $OPERATION == "k8s"
+    - if: $OPERATION == "k8s" && $CHART_ONLY != "true"
 
 # Упаковка и пуш Helm-чарта в Nexus
 package-helm-chart:
@@ -237,7 +244,9 @@ package-helm-chart:
       - sausage-store-*.tgz
     expire_in: 7 days
   needs:
-    - build-and-push-images
+    - job: build-and-push-images
+      optional: true
   rules:
+    - if: $OPERATION == "k8s" && $CHART_ONLY == "true"
     - if: $OPERATION == "k8s"
       when: manual
