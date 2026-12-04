@@ -29,7 +29,7 @@ variable "subnets" {
   }))
   default = {
     dev  = { zone = "ru-central1-a", cidr = "10.10.0.0/24" }
-    prod = { zone = "ru-central1-b", cidr = "10.11.0.0/24" }
+    prod = { zone = "ru-central1-d", cidr = "10.11.0.0/24" }
   }
 }
 
