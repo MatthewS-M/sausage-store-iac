@@ -40,7 +40,7 @@ Then open your browser and go to [http://localhost](http://localhost)
 | What | Link |
 |---|---|
 | GitLab project (pipelines, Terraform state) | https://cloud-services-engineer.gitlab.students-projects.ru/s16337957/sausage-store |
-| Vault (dev VM) | `http://<dev-vm-ip>:8200` |
+| Vault (dev VM) | `http://62.84.113.52:8200` |
 | Helm repository in Nexus | `<nexus-helm-repo-url>` |
 | ArgoCD application | `<argocd-app-url>` |
 | Running app (Ingress) | `https://<login>.2sem.students-projects.ru` |
@@ -68,7 +68,7 @@ CI/CD variables: `AUTHORIZED_KEY` (base64 of the service account key), `TF_VAR_s
 After `ansible` run, put the backend secrets into Vault (KV v2 mount `kv`, path `sausage-store`):
 
 ```bash
-export VAULT_ADDR=http://<dev-vm-ip>:8200 VAULT_TOKEN=<root-token>
+export VAULT_ADDR=http://62.84.113.52:8200 VAULT_TOKEN=<root-token>
 vault kv put kv/sausage-store \
   spring.datasource.username=<user> \
   spring.datasource.password=<password> \
