@@ -55,6 +55,8 @@ backend:
       maxSurge: 20%
   image: matthews2003/sausage-backend:latest
   runAsUser: 1000
+  # По умолчанию JVM берёт под heap 25 % лимита памяти — для Spring Boot мало
+  javaToolOptions: "-XX:MaxRAMPercentage=70"
   imagePullPolicy: Always
   resources:
     requests:

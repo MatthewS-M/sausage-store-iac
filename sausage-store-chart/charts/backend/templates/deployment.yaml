@@ -40,7 +40,11 @@ spec:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          # Логи подов в ArgoCD закрыты: при падении хвост лога попадает в status.lastState.terminated.message
+          terminationMessagePolicy: FallbackToLogsOnError
           env:
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ .Values.javaToolOptions | quote }}
             - name: SPRING_DATASOURCE_URL
               valueFrom:
                 configMapKeyRef:
