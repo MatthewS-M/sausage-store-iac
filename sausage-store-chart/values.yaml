@@ -21,9 +21,9 @@ frontend:
     host: sausage-s16337957.2sem.students-projects.ru
     path: /
     pathType: Prefix
-  containerPort: 8080
+  containerPort: 80
   image: matthews2003/sausage-frontend:latest
-  # nginx из официального образа без root: пользователь nginx (101), порт 8080
+  # nginx из официального образа без root (пользователь nginx, 101) на порту 80: его разрешает sysctl пода
   runAsUser: 101
   # Квота namespace: requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi на все поды, включая rolling update backend
   resources:

@@ -32,6 +32,10 @@ spec:
         fsGroup: {{ .Values.runAsUser }}
         seccompProfile:
           type: RuntimeDefault
+        # Порты ниже 1024 без root и без capabilities
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
       containers:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
