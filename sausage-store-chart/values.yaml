@@ -1,9 +1,9 @@
 global:
   imagePullPolicy: Always
   vault:
-    host: <your-vault-host-ip>
+    host: 62.84.113.52
     name: vault
-    vaultToken: someToken
+    vaultToken: ""  # задаётся в values приложения ArgoCD, в репозитории токена нет
 
 frontend:
   replicas: 1
@@ -13,11 +13,11 @@ frontend:
   service:
     port: 80
   ingress:
-    host: <your-id-or-login>.2sem.students-projects.ru
+    host: sausage-s16337957.2sem.students-projects.ru
     path: /
     pathType: Prefix
   containerPort: 80
-  image: <your-dockerhub>/sausage-frontend:latest
+  image: matthewsuprunov/sausage-frontend:latest
   resources:
     requests:
       memory: "128Mi"
@@ -45,7 +45,7 @@ backend:
     rollingUpdate:
       maxUnavailable: 50%
       maxSurge: 20%
-  image: <your-dockerhub>/sausage-backend:latest
+  image: matthewsuprunov/sausage-backend:latest
   imagePullPolicy: Always
   resources:
     requests:
@@ -86,7 +86,7 @@ backend-report:
   env:
     port: 8080
     db: mongodb://reports:reportspassword@mongodb:27017/sausage-store
-  image: <your-dockerhub>/sausage-backend-report:latest
+  image: matthewsuprunov/sausage-backend-report:latest
   resources:
     requests:
       memory: "128Mi"

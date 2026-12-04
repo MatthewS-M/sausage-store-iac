@@ -16,3 +16,7 @@ vault_app_secrets:
   spring.datasource.username: "{{ lookup('ansible.builtin.env', 'SPRING_DATASOURCE_USERNAME') | default('store', true) }}"
   spring.datasource.password: "{{ lookup('ansible.builtin.env', 'SPRING_DATASOURCE_PASSWORD') | default('passwordstore', true) }}"
   spring.data.mongodb.uri: "{{ lookup('ansible.builtin.env', 'SPRING_DATA_MONGODB_URI') | default(vault_app_mongodb_uri_default, true) }}"
+# Токен только на чтение kv/sausage-store для backend в Kubernetes (в CI — VAULT_APP_TOKEN).
+# Пустой — токен не создаётся.
+vault_app_policy: sausage-store-read
+vault_app_token: "{{ lookup('ansible.builtin.env', 'VAULT_APP_TOKEN') | default('', true) }}"

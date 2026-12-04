@@ -7,6 +7,7 @@
 #   TF_VAR_ssh_public_key    публичный SSH-ключ для ВМ
 #   SSH_PRIVATE_KEY          приватная пара к нему, тип File (для Ansible)
 #   VAULT_DEV_ROOT_TOKEN     root-токен dev-Vault (masked)
+#   VAULT_APP_TOKEN          токен backend только на чтение kv/sausage-store (masked), его же — в ArgoCD
 #   DOCKER_USER, DOCKER_PASSWORD                                      Docker Hub
 #   NEXUS_HELM_REPO, NEXUS_HELM_REPO_USER, NEXUS_HELM_REPO_PASSWORD   Helm-репозиторий в Nexus
 
@@ -210,8 +211,9 @@ package-helm-chart:
   script:
     - apk add --no-cache curl
     - helm lint ./sausage-store-chart/
-    - helm package ./sausage-store-chart/
-    - curl --fail -u "${NEXUS_HELM_REPO_USER}:${NEXUS_HELM_REPO_PASSWORD}" "${NEXUS_HELM_REPO}" --upload-file sausage-store-*.tgz
+    # Версия чарта растёт с каждым пайплайном: в Nexus не перезаписываем уже опубликованный пакет
+    - helm package ./sausage-store-chart/ --version "1.0.${CI_PIPELINE_IID}"
+    - curl --fail -u "${NEXUS_HELM_REPO_USER}:${NEXUS_HELM_REPO_PASSWORD}" "${NEXUS_HELM_REPO%/}/" --upload-file sausage-store-*.tgz
   artifacts:
     paths:
       - sausage-store-*.tgz

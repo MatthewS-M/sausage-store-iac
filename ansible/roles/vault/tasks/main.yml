@@ -90,3 +90,47 @@
   when: vault_app_current.status == 404 or vault_app_current.json.data.data != vault_app_secrets
   changed_when: true
   no_log: true
+
+- name: Create read-only policy for backend
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ vault_port }}/v1/sys/policies/acl/{{ vault_app_policy }}"
+    method: PUT
+    headers:
+      X-Vault-Token: "{{ vault_dev_root_token }}"
+    body_format: json
+    body:
+      policy: |
+        path "{{ vault_kv_mount }}/data/{{ vault_app_path }}" {
+          capabilities = ["read"]
+        }
+    status_code: 204
+  changed_when: false
+  no_log: true
+
+- name: Check backend token
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ vault_port }}/v1/auth/token/lookup-self"
+    headers:
+      X-Vault-Token: "{{ vault_app_token }}"
+    status_code: [200, 403]
+  register: vault_app_token_lookup
+  when: vault_app_token | length > 0
+  no_log: true
+
+- name: Create backend token with read-only policy
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ vault_port }}/v1/auth/token/create-orphan"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ vault_dev_root_token }}"
+    body_format: json
+    body:
+      id: "{{ vault_app_token }}"
+      policies: ["{{ vault_app_policy }}"]
+      no_default_policy: false
+      period: 768h
+      display_name: sausage-store-backend
+    status_code: 200
+  when: vault_app_token | length > 0 and vault_app_token_lookup.status == 403
+  changed_when: true
+  no_log: true
