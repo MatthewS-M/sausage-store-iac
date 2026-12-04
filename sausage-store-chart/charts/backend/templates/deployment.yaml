@@ -74,6 +74,8 @@ spec:
               path: report_path
             - key: log_path
               path: log_path
+{{- /* VPA создаём, только если в кластере есть его CRD: иначе ArgoCD не может синхронизировать приложение */}}
+{{- if .Capabilities.APIVersions.Has "autoscaling.k8s.io/v1/VerticalPodAutoscaler" }}
 ---
 apiVersion: autoscaling.k8s.io/v1
 kind: VerticalPodAutoscaler
@@ -88,3 +90,4 @@ spec:
 {{ toYaml .Values.vpa.updatePolicy | indent 4 }} 
   resourcePolicy:
 {{ toYaml .Values.vpa.resourcePolicy | indent 4 }} 
+{{- end }}
