@@ -170,6 +170,10 @@ ansible-deploy:
     - cd ansible
     - ansible-playbook -i inventory/vm.yml vault-playbook.yml --private-key "${SSH_PRIVATE_KEY}"
     - curl -sf "http://${VM_DEV_IP}:8200/v1/sys/health"
+    # В Vault лежат все ключи backend (печатаем только имена, без значений)
+    - |
+      curl -sf --header "X-Vault-Token: ${VAULT_DEV_ROOT_TOKEN}" "http://${VM_DEV_IP}:8200/v1/kv/data/sausage-store" \
+        | python3 -c 'import json,sys; print(sorted(json.load(sys.stdin)["data"]["data"]))'
   rules:
     - if: $OPERATION == "ansible"
 

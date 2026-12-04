@@ -67,3 +67,26 @@
   when: (vault_kv_mount ~ '/') not in vault_mounts.json.data
   changed_when: true
   no_log: true
+
+- name: Read current backend settings from Vault
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ vault_port }}/v1/{{ vault_kv_mount }}/data/{{ vault_app_path }}"
+    headers:
+      X-Vault-Token: "{{ vault_dev_root_token }}"
+    status_code: [200, 404]
+  register: vault_app_current
+  no_log: true
+
+- name: Put backend settings into Vault path {{ vault_kv_mount ~ "/" ~ vault_app_path }}
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ vault_port }}/v1/{{ vault_kv_mount }}/data/{{ vault_app_path }}"
+    method: POST
+    headers:
+      X-Vault-Token: "{{ vault_dev_root_token }}"
+    body_format: json
+    body:
+      data: "{{ vault_app_secrets }}"
+    status_code: 200
+  when: vault_app_current.status == 404 or vault_app_current.json.data.data != vault_app_secrets
+  changed_when: true
+  no_log: true
