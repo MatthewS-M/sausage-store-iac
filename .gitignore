@@ -1,4 +1,9 @@
-.env
-.github
-authorized_key.json
-infra/.terraform*
+.DS_Store
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+infra/authorized_key.json
+*.tgz
+backend/target/
+frontend/node_modules/

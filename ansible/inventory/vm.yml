@@ -1,0 +1,8 @@
+all:
+  children:
+    vault_servers:
+      hosts:
+        server:
+          # IP dev-ВМ: в CI приходит из Terraform state (VM_DEV_IP), локально — export VM_DEV_IP=...
+          ansible_host: "{{ lookup('ansible.builtin.env', 'VM_DEV_IP') }}"
+          ansible_user: ubuntu

@@ -1,0 +1,10 @@
+---
+vault_image: hashicorp/vault:1.17
+vault_container_name: vault
+vault_port: 8200
+vault_config_dir: /opt/vault/config
+vault_data_dir: /opt/vault/data
+# Root-токен dev-режима. В CI задаётся переменной VAULT_DEV_ROOT_TOKEN, в репозитории его нет.
+vault_dev_root_token: "{{ lookup('ansible.builtin.env', 'VAULT_DEV_ROOT_TOKEN') | default('', true) }}"
+# KV v2, из которого backend читает настройки: spring.config.import=vault://kv/sausage-store
+vault_kv_mount: kv

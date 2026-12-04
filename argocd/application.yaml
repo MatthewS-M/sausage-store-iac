@@ -1,0 +1,24 @@
+---
+# Создаётся в ArgoCD через UI (Applications → New App → Edit as YAML) после того,
+# как в Settings → Repositories добавлен Helm-репозиторий из Nexus.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  # ArgoCD видит все Helm-релизы кластера, поэтому имя с логином
+  name: sausage-store-<gitlab-login>
+spec:
+  project: project-<gitlab-login>
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: <namespace>   # шаблон r-devops-magistracy-project*
+  source:
+    repoURL: https://nexus.infra.students-projects.ru/repository/<helm-repo>/
+    chart: sausage-store
+    targetRevision: 1.0.2    # = version из sausage-store-chart/Chart.yaml
+    helm:
+      valueFiles: []
+      # values: | — сюда вставляется содержимое sausage-store-chart/values.yaml с вашими host/образами
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
