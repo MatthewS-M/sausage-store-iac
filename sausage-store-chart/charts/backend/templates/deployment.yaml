@@ -47,7 +47,9 @@ spec:
             - |
               h=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "http://${VAULT_HOST}:8200/v1/sys/health")
               k=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "X-Vault-Token: ${VAULT_TOKEN}" "http://${VAULT_HOST}:8200/v1/kv/data/sausage-store")
-              echo "vault health=${h} kv=${k}" | tee /dev/termination-log
+              s=$(curl -s -o /dev/null -m 10 -w '%{exitcode}' "telnet://${VAULT_HOST}:22" </dev/null)
+              w=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://ya.ru)
+              echo "vault health=${h} kv=${k} vm22_exit=${s} internet443=${w}" | tee /dev/termination-log
           env:
             - name: VAULT_HOST
               value: {{ .Values.global.vault.host }}
