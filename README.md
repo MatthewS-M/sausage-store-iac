@@ -41,9 +41,9 @@ Then open your browser and go to [http://localhost](http://localhost)
 |---|---|
 | GitLab project (pipelines, Terraform state) | https://cloud-services-engineer.gitlab.students-projects.ru/s16337957/sausage-store |
 | Vault (dev VM) | `http://62.84.113.52:8200` |
-| Helm repository in Nexus | `<nexus-helm-repo-url>` |
-| ArgoCD application | `<argocd-app-url>` |
-| Running app (Ingress) | `https://<login>.2sem.students-projects.ru` |
+| Helm repository in Nexus | https://nexus.infra.students-projects.ru/repository/s16337957-helm/ |
+| ArgoCD application | https://argocd.infra.students-projects.ru/applications/argocd/sausage-store-s16337957 |
+| Running app (Ingress) | https://sausage-s16337957.2sem.students-projects.ru |
 
 ## Infrastructure and CI/CD
 
@@ -61,16 +61,14 @@ Pipeline is started manually in GitLab (Build → Pipelines → Run pipeline) wi
 - `infra/.checkov.yml`, `infra/custom_policies/` — Checkov config (soft-fail) and a custom policy that requires labels on compute instances.
 - `infra/test/` — Terratest: VMs exist, run and accept TCP on 22; prod VM has the expected security group.
 - `ansible/` — roles `docker` and `vault`.
-- `argocd/application.yaml` — ArgoCD Application that deploys the chart from Nexus.
+- `sausage-store-chart/` — umbrella chart: frontend (Ingress), backend (Vault, VPA), backend-report (HPA), infra (PostgreSQL, MongoDB). Requests and limits fit the namespace quota (requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi), including a backend rolling update and HPA at max. VPA is rendered only if the cluster has the `autoscaling.k8s.io/v1` API.
+- `argocd/application.yaml` — ArgoCD Application: chart `1.0.*` from Nexus, auto-sync; the backend Vault token is set as the `global.vault.vaultToken` parameter in ArgoCD, not in git.
 
-CI/CD variables: `AUTHORIZED_KEY` (base64 of the service account key), `TF_VAR_ssh_public_key`, `SSH_PRIVATE_KEY` (file), `VAULT_DEV_ROOT_TOKEN`, `DOCKER_USER`, `DOCKER_PASSWORD`, `NEXUS_HELM_REPO`, `NEXUS_HELM_REPO_USER`, `NEXUS_HELM_REPO_PASSWORD`.
+CI/CD variables: `AUTHORIZED_KEY` (base64 of the service account key), `TF_VAR_ssh_public_key`, `SSH_PRIVATE_KEY` (file), `VAULT_DEV_ROOT_TOKEN`, `VAULT_APP_TOKEN`, `DOCKER_USER`, `DOCKER_PASSWORD`, `NEXUS_HELM_REPO`, `NEXUS_HELM_REPO_USER`, `NEXUS_HELM_REPO_PASSWORD`.
 
-After `ansible` run, put the backend secrets into Vault (KV v2 mount `kv`, path `sausage-store`):
+The `ansible` run also puts the backend settings into Vault (KV v2 mount `kv`, path `sausage-store`: `spring.datasource.username`, `spring.datasource.password`, `spring.data.mongodb.uri`) and creates the backend token `VAULT_APP_TOKEN` with a read-only policy on this path. Check by hand:
 
 ```bash
 export VAULT_ADDR=http://62.84.113.52:8200 VAULT_TOKEN=<root-token>
-vault kv put kv/sausage-store \
-  spring.datasource.username=<user> \
-  spring.datasource.password=<password> \
-  spring.data.mongodb.uri=<mongodb-uri>
+vault kv get kv/sausage-store
 ```

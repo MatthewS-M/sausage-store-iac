@@ -17,8 +17,8 @@ FROM eclipse-temurin:17-jre-alpine
 ARG VERSION=${VERSION}
 WORKDIR /app
 # создаём пользователя jaruser
-RUN addgroup --system jaruser \
-    && adduser -S -s /bin/false -G jaruser jaruser -D -H \
+RUN addgroup --system --gid 1000 jaruser \
+    && adduser -S -u 1000 -s /bin/false -G jaruser jaruser -D -H \
     && apk add --no-cache dumb-init \
     && apk add --update curl \
     && rm -rf /var/cache/apk/* \
@@ -28,5 +28,6 @@ COPY --chown=jaruser:jaruser \
      --from=builder /usr/src/app/target/sausage-store-${VERSION}.jar ./sausage-store.jar
 EXPOSE 8080
 # приложение будет запускаться под пользователем jaruser
-USER jaruser
+# числовой UID: Kubernetes с runAsNonRoot проверяет пользователя только по номеру
+USER 1000:1000
 ENTRYPOINT ["dumb-init", "java", "-jar", "-Dmyserver.bindPort=8080", "./sausage-store.jar"]

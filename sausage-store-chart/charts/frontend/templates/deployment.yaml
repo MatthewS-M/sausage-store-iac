@@ -25,10 +25,19 @@ spec:
       labels:
         app: {{ .Release.Name }}-{{ .Chart.Name }}
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.runAsUser }}
+        runAsGroup: {{ .Values.runAsUser }}
+        fsGroup: {{ .Values.runAsUser }}
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          securityContext:
+{{ toYaml .Values.global.containerSecurityContext | indent 12 }}
           resources:
 {{ toYaml .Values.resources | indent 12 }} 
           ports:
@@ -39,7 +48,11 @@ spec:
             mountPath: /etc/nginx/{{ .Values.nginxConf }}
             subPath: {{ .Values.nginxConf }}
             readOnly: true
+          - name: tmp
+            mountPath: /tmp
       volumes:
+        - name: tmp
+          emptyDir: {}
         - name: {{ .Release.Name }}-{{ .Chart.Name }}-conf
           configMap:
             name: {{ .Release.Name }}-{{ .Chart.Name }}-conf

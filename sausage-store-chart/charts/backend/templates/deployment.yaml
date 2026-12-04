@@ -29,6 +29,13 @@ spec:
       labels:
         app: {{ .Release.Name }}-{{ .Chart.Name }}
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.runAsUser }}
+        runAsGroup: {{ .Values.runAsUser }}
+        fsGroup: {{ .Values.runAsUser }}
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
@@ -56,6 +63,8 @@ spec:
                   key: vault_token
             - name: SPRING_CLOUD_VAULT_HOST
               value: {{ .Values.global.vault.host }}
+          securityContext:
+{{ toYaml .Values.global.containerSecurityContext | indent 12 }}
           resources:
 {{ toYaml .Values.resources | indent 12 }} 
           ports:

@@ -13,6 +13,13 @@ spec:
       labels:
         app: postgresql
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: postgresql
         image: postgres:16
@@ -21,6 +28,8 @@ spec:
               name: postgresql-conf
         ports:
         - containerPort: {{ .Values.postgresql.containerPort }}
+        securityContext:
+{{ toYaml .Values.global.containerSecurityContext | indent 10 }}
         resources:
           requests:
             memory: "96Mi"

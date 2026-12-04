@@ -1,5 +1,10 @@
 global:
   imagePullPolicy: Always
+  # В namespace включён Pod Security «restricted»: без этих полей поды не создаются
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
   vault:
     host: 62.84.113.52
     name: vault
@@ -16,8 +21,10 @@ frontend:
     host: sausage-s16337957.2sem.students-projects.ru
     path: /
     pathType: Prefix
-  containerPort: 80
+  containerPort: 8080
   image: matthews2003/sausage-frontend:latest
+  # nginx из официального образа без root: пользователь nginx (101), порт 8080
+  runAsUser: 101
   # Квота namespace: requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi на все поды, включая rolling update backend
   resources:
     requests:
@@ -47,6 +54,7 @@ backend:
       maxUnavailable: 50%
       maxSurge: 20%
   image: matthews2003/sausage-backend:latest
+  runAsUser: 1000
   imagePullPolicy: Always
   resources:
     requests:
@@ -89,6 +97,7 @@ backend-report:
     port: 8080
     db: mongodb://reports:reportspassword@mongodb:27017/sausage-store
   image: matthews2003/sausage-backend-report:latest
+  runAsUser: 65532
   resources:
     requests:
       memory: "64Mi"
