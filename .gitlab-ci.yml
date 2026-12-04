@@ -183,20 +183,29 @@ build-and-push-images:
   stage: build
   image: docker:27
   services:
-    - docker:27-dind
+    # Базовые образы тянем через зеркало: Docker Hub с раннера отвечает нестабильно
+    - name: docker:27-dind
+      command: ["--registry-mirror=https://mirror.gcr.io"]
   tags:
     - docker
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
+  retry:
+    max: 2
+    when:
+      - script_failure
+      - runner_system_failure
   before_script:
     - echo "${DOCKER_PASSWORD}" | docker login -u "${DOCKER_USER}" --password-stdin
   script:
-    - docker build --build-arg VERSION=${CI_COMMIT_SHORT_SHA} -t ${DOCKER_USER}/sausage-backend:${CI_COMMIT_SHORT_SHA} -t ${DOCKER_USER}/sausage-backend:latest ./backend/
-    - docker build -t ${DOCKER_USER}/sausage-frontend:${CI_COMMIT_SHORT_SHA} -t ${DOCKER_USER}/sausage-frontend:latest ./frontend/
-    - docker build -t ${DOCKER_USER}/sausage-backend-report:${CI_COMMIT_SHORT_SHA} -t ${DOCKER_USER}/sausage-backend-report:latest ./backend-report/
-    - docker push --all-tags ${DOCKER_USER}/sausage-backend
-    - docker push --all-tags ${DOCKER_USER}/sausage-frontend
-    - docker push --all-tags ${DOCKER_USER}/sausage-backend-report
+    # Каждый образ пушим сразу после сборки; сетевые сбои повторяем
+    - |
+      retry() { for i in 1 2 3; do "$@" && return 0; echo "attempt ${i} failed: $*"; sleep 15; done; return 1; }
+      for app in backend frontend backend-report; do
+        retry docker build --build-arg VERSION=${CI_COMMIT_SHORT_SHA} \
+          -t ${DOCKER_USER}/sausage-${app}:${CI_COMMIT_SHORT_SHA} -t ${DOCKER_USER}/sausage-${app}:latest ./${app}/
+        retry docker push --all-tags ${DOCKER_USER}/sausage-${app}
+      done
   rules:
     - if: $OPERATION == "k8s"
 
