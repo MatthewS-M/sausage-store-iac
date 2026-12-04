@@ -55,13 +55,13 @@ Pipeline is started manually in GitLab (Build → Pipelines → Run pipeline) wi
 | terraform | apply | checkov → plan → apply → terratest |
 | terraform | destroy | terraform destroy (manual) |
 | ansible | — | Docker + Vault (dev mode) on the dev VM via `ansible/vault-playbook.yml` |
-| k8s | — | build and push images → package Helm chart and upload it to Nexus (manual) |
+| k8s | — | build and push images → package Helm chart and upload it to Nexus (manual); with `CHART_ONLY=true` only the chart is packaged, without rebuilding images |
 
-- `infra/` — Yandex Cloud: VPC, security group (egress any, ingress 22 and 8200), VMs `dev` (ru-central1-a, static IP for Vault) and `prod` (ru-central1-d): a new cloud has a 2 vCPU per zone quota. State is stored in GitLab Terraform states (http backend, CI jobs authenticate with `CI_JOB_TOKEN`).
+- `infra/` — Yandex Cloud: VPC, security group (egress any, ingress 22, 8200 and 80), VMs `dev` (ru-central1-a, static IP for Vault) and `prod` (ru-central1-d): a new cloud has a 2 vCPU per zone quota. State is stored in GitLab Terraform states (http backend, CI jobs authenticate with `CI_JOB_TOKEN`).
 - `infra/.checkov.yml`, `infra/custom_policies/` — Checkov config (soft-fail) and a custom policy that requires labels on compute instances.
 - `infra/test/` — Terratest: VMs exist, run and accept TCP on 22; prod VM has the expected security group.
-- `ansible/` — roles `docker` and `vault`.
-- `sausage-store-chart/` — umbrella chart: frontend (Ingress), backend (Vault, VPA), backend-report (HPA), infra (PostgreSQL, MongoDB). Requests and limits fit the namespace quota (requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi), including a backend rolling update and HPA at max. VPA is rendered only if the cluster has the `autoscaling.k8s.io/v1` API.
+- `ansible/` — roles `docker` and `vault`. Vault listens on 8200 and is also published on port 80: the course Kubernetes cluster lets pods out only to ports 80 and 443, so the backend reads Vault through port 80.
+- `sausage-store-chart/` — umbrella chart: frontend (Ingress), backend (Vault, VPA), backend-report (HPA), infra (PostgreSQL, MongoDB). Requests and limits fit the namespace quota (requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi), including a backend rolling update and HPA at max. VPA is rendered only if the cluster has the `autoscaling.k8s.io/v1` API. All pods run under the `restricted` Pod Security Standard (non-root numeric UIDs, no privilege escalation, all capabilities dropped, RuntimeDefault seccomp); nginx serves port 80 as uid 101 via the `net.ipv4.ip_unprivileged_port_start` sysctl. The backend has a startup probe and an init container `vault-check` that writes Vault response codes to the pod status. The MongoDB user is created by a Job that ArgoCD runs as a Sync hook right after MongoDB.
 - `argocd/application.yaml` — ArgoCD Application: chart `1.0.*` from Nexus, auto-sync; the backend Vault token is set as the `global.vault.vaultToken` parameter in ArgoCD, not in git.
 
 CI/CD variables: `AUTHORIZED_KEY` (base64 of the service account key), `TF_VAR_ssh_public_key`, `SSH_PRIVATE_KEY` (file), `VAULT_DEV_ROOT_TOKEN`, `VAULT_APP_TOKEN`, `DOCKER_USER`, `DOCKER_PASSWORD`, `NEXUS_HELM_REPO`, `NEXUS_HELM_REPO_USER`, `NEXUS_HELM_REPO_PASSWORD`.
