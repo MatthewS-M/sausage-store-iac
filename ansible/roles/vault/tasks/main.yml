@@ -5,17 +5,14 @@
     fail_msg: "Set VAULT_DEV_ROOT_TOKEN"
     quiet: true
 
-- name: Create directory for Vault configuration
+- name: Create Vault directories
   ansible.builtin.file:
-    path: "{{ vault_config_dir }}"
+    path: "{{ item }}"
     state: directory
     mode: "0755"
-
-- name: Create Vault data directory
-  ansible.builtin.file:
-    path: "{{ vault_data_dir }}"
-    state: directory
-    mode: "0755"
+  loop:
+    - "{{ vault_config_dir }}"
+    - "{{ vault_data_dir }}"
 
 - name: Run Vault container in dev mode
   community.docker.docker_container:

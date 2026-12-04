@@ -1,4 +1,3 @@
-# ВМ prod-контура: входящий трафик ограничен группой безопасности (22 и 8200).
 resource "yandex_compute_instance" "vm_prod" {
   name        = "${var.project}-vm-prod"
   hostname    = "${var.project}-vm-prod"

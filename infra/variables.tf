@@ -1,28 +1,28 @@
 variable "cloud_id" {
-  description = "ID облака в Yandex Cloud"
+  description = "Yandex Cloud ID"
   type        = string
 }
 
 variable "folder_id" {
-  description = "ID каталога в Yandex Cloud"
+  description = "Yandex Cloud folder ID"
   type        = string
 }
 
 variable "zone" {
-  description = "Зона по умолчанию для провайдера"
+  description = "Default provider zone"
   type        = string
   default     = "ru-central1-a"
 }
 
 variable "project" {
-  description = "Префикс имён ресурсов"
+  description = "Resource name prefix"
   type        = string
   default     = "sausage-store"
 }
 
-# dev и prod в разных зонах: квота нового облака — 2 vCPU на зону.
+# dev and prod in different zones: the quota is 2 vCPU per zone
 variable "subnets" {
-  description = "Подсети по контурам: зона и CIDR"
+  description = "Subnet zone and CIDR per environment"
   type = map(object({
     zone = string
     cidr = string
@@ -34,25 +34,25 @@ variable "subnets" {
 }
 
 variable "image_family" {
-  description = "Семейство образа для ВМ"
+  description = "VM image family"
   type        = string
   default     = "ubuntu-2204-lts"
 }
 
 variable "vm_user" {
-  description = "Пользователь, которого cloud-init создаёт на ВМ"
+  description = "User created by cloud-init"
   type        = string
   default     = "ubuntu"
 }
 
 variable "ssh_public_key" {
-  description = "Публичный SSH-ключ для доступа к ВМ (в CI — TF_VAR_ssh_public_key)"
+  description = "SSH public key for the VMs (TF_VAR_ssh_public_key in CI)"
   type        = string
   sensitive   = true
 }
 
 variable "vm_resources" {
-  description = "Ресурсы ВМ по контурам"
+  description = "VM resources per environment"
   type = map(object({
     cores         = number
     memory        = number
@@ -66,18 +66,18 @@ variable "vm_resources" {
 }
 
 variable "ingress_ports" {
-  description = "Входящие TCP-порты, открытые в группе безопасности"
+  description = "Inbound TCP ports allowed by the security group"
   type        = map(number)
   default = {
     ssh   = 22
     vault = 8200
-    # Из учебного Kubernetes наружу открыты только 80 и 443: backend ходит в Vault через 80
+    # Vault for the k8s backend: cluster egress is limited to 80/443
     vault_k8s = 80
   }
 }
 
 variable "allowed_cidrs" {
-  description = "Откуда разрешён входящий трафик на открытые порты"
+  description = "Allowed source CIDRs for inbound traffic"
   type        = list(string)
   default     = ["0.0.0.0/0"]
 }

@@ -1,35 +1,25 @@
-# Start from the golang base image (alpine: в разы меньше golang:latest, быстрее тянется в CI)
 FROM golang:1.22-alpine AS builder
 
-# Set the Current Working Directory inside the container
 WORKDIR /app
 
-# Copy go mod and sum files
 COPY go.mod go.sum ./
 
-# Download all dependencies. Dependencies will be cached if the go.mod and go.sum files are not changed
+# Cached until go.mod/go.sum change
 RUN go mod download
 
-# Copy the source from the current directory to the Working Directory inside the container
 COPY . .
 
-# Build the Go app
 RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o main .
 
-
-######## Start a new stage from scratch #######
 FROM alpine:3.20
 
 WORKDIR /app
 
-# Copy the Pre-built binary file from the previous stage
 COPY --from=builder /app/main .
 
-# Expose port 8080 to the outside world
 EXPOSE 8080
 
-# Без root: в namespace включён Pod Security «restricted»
+# Non-root, required by Pod Security restricted
 USER 65532:65532
 
-# Command to run the executable
 CMD ["./main"] 

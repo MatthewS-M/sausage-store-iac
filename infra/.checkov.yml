@@ -5,7 +5,7 @@ directory:
 skip-path:
   - test
 skip-check:
-  # Публичные IP нужны по заданию: Terratest и Ansible ходят на ВМ снаружи.
+  # Public IPs are needed: Terratest and Ansible connect from outside
   - CKV_YC_2
 external-checks-dir:
   - ./custom_policies

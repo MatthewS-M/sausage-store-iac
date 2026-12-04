@@ -25,7 +25,7 @@ spec:
       containers:
       - name: mongodb
         image: mongo:7.0
-        # Кэш WiredTiger по умолчанию — половина памяти узла; 0.25 ГБ — минимум, который принимает mongod
+        # Default cache is half of node memory; 0.25 is the minimum
         args: ["--wiredTigerCacheSizeGB", "0.25"]
         envFrom:
           - configMapRef:
@@ -73,10 +73,9 @@ metadata:
   name: mongodb-init
   annotations:
     helm.sh/hook: "post-install"
-    helm.sh/hook-weight: "5"  # Вес, чтобы Job выполнялся после StatefulSet
+    helm.sh/hook-weight: "5"
     helm.sh/hook-delete-policy: before-hook-creation
-    # В ArgoCD post-install стал бы PostSync и ждал здоровья backend-report, которому нужен этот пользователь:
-    # запускаем Job в фазе Sync сразу после MongoDB (её волна -5)
+    # ArgoCD maps post-install to PostSync, which waits for backend-report that needs this user
     argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
     argocd.argoproj.io/sync-wave: "-4"

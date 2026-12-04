@@ -1,4 +1,4 @@
-FROM mhart/alpine-node:16 as builder
+FROM mhart/alpine-node:16 AS builder
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 RUN npm install

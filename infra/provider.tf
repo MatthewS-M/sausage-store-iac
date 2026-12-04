@@ -11,9 +11,7 @@ terraform {
   }
   required_version = ">= 1.5"
 
-  # State хранится в GitLab (Terraform states). Адреса в CI задаются переменными
-  # TF_HTTP_ADDRESS / TF_HTTP_LOCK_ADDRESS / TF_HTTP_UNLOCK_ADDRESS,
-  # логин и пароль — TF_HTTP_USERNAME / TF_HTTP_PASSWORD (в CI это gitlab-ci-token и CI_JOB_TOKEN).
+  # State is stored in GitLab; CI configures the backend via TF_HTTP_* variables
   backend "http" {
     lock_method    = "POST"
     unlock_method  = "DELETE"

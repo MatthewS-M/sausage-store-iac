@@ -1,24 +1,22 @@
 ---
-# Создаётся в ArgoCD через UI (Applications → New App → Edit as YAML) после того,
-# как в Settings → Repositories добавлен Helm-репозиторий из Nexus.
+# Created in the ArgoCD UI (New App → Edit as YAML) after adding the Nexus Helm repo
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  # ArgoCD видит все Helm-релизы кластера, поэтому имя с логином GitLab
   name: sausage-store-s16337957
 spec:
   project: s16337957
   destination:
     server: https://kubernetes.default.svc
-    namespace: ep-namespace-fd5512289d2c46e68abcbe45-g1   # из «Учебных окружений», в проекте разрешены ep-namespace-*
+    namespace: ep-namespace-fd5512289d2c46e68abcbe45-g1
   source:
     repoURL: https://nexus.infra.students-projects.ru/repository/s16337957-helm/
     chart: sausage-store
-    # CI публикует 1.0.<номер пайплайна>, ArgoCD берёт самую свежую
+    # CI publishes 1.0.<pipeline iid>
     targetRevision: 1.0.*
     helm:
       parameters:
-        # Токен backend (только чтение kv/sausage-store) вводится в UI, в репозитории его нет
+        # Set in the UI, not stored in the repo
         - name: global.vault.vaultToken
           value: <VAULT_APP_TOKEN>
   syncPolicy:

@@ -1,6 +1,4 @@
-# ВМ dev-контура. На неё Ansible ставит Docker и Vault (проект № 2), поэтому
-# группа безопасности с портами 22 и 8200 назначена и ей. ВМ не прерываемая и со
-# статическим IP: адрес Vault не должен меняться после остановки.
+# Dev VM for Docker and Vault (Ansible). Static IP and non-preemptible so the Vault address stays the same.
 resource "yandex_vpc_address" "dev_ip" {
   name   = "${var.project}-vm-dev-ip"
   labels = local.common_labels

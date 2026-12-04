@@ -1,5 +1,5 @@
 ---
-# Namespace изолирован от других: пускаем к frontend входящий трафик ingress-контроллера на порт nginx
+# Allow ingress traffic to nginx
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

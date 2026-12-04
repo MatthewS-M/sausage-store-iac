@@ -11,7 +11,7 @@ import (
 	"github.com/yandex-cloud/go-genproto/yandex/cloud/compute/v1"
 )
 
-// TestVirtualMachineAvailability проверяет, что ВМ dev и prod созданы с ожидаемыми именами, запущены и доступны по SSH-порту.
+// TestVirtualMachineAvailability checks that dev and prod VMs exist, are running and accept SSH.
 func TestVirtualMachineAvailability(t *testing.T) {
 	opts := terraformOptions(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)

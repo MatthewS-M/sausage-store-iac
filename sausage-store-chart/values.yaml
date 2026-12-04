@@ -1,16 +1,16 @@
 global:
   imagePullPolicy: Always
-  # В namespace включён Pod Security «restricted»: без этих полей поды не создаются
+  # Required by Pod Security restricted
   containerSecurityContext:
     allowPrivilegeEscalation: false
     capabilities:
       drop: ["ALL"]
   vault:
     host: 62.84.113.52
-    # Из кластера наружу открыты только 80 и 443, поэтому backend ходит в Vault через 80 (на ВМ тот же Vault, что и на 8200)
+    # Cluster egress is limited to 80/443, Vault is also published on 80
     port: 80
     name: vault
-    vaultToken: ""  # задаётся в values приложения ArgoCD, в репозитории токена нет
+    vaultToken: ""  # set in the ArgoCD app
 
 frontend:
   replicas: 1
@@ -25,9 +25,9 @@ frontend:
     pathType: Prefix
   containerPort: 80
   image: matthews2003/sausage-frontend:latest
-  # nginx из официального образа без root (пользователь nginx, 101) на порту 80: его разрешает sysctl пода
+  # Official nginx image as non-root (uid 101)
   runAsUser: 101
-  # Квота namespace: requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi на все поды, включая rolling update backend
+  # Namespace quota: requests 2 CPU / 1000Mi, limits 3 CPU / 2500Mi
   resources:
     requests:
       memory: "64Mi"
@@ -57,7 +57,7 @@ backend:
       maxSurge: 20%
   image: matthews2003/sausage-backend:latest
   runAsUser: 1000
-  # По умолчанию JVM берёт под heap 25 % лимита памяти — для Spring Boot мало
+  # Default heap is 25% of the limit, too small for Spring Boot
   javaToolOptions: "-XX:MaxRAMPercentage=70"
   imagePullPolicy: Always
   resources:
@@ -68,7 +68,7 @@ backend:
       memory: "512Mi"
       cpu: "1"
   containerPort: 8080
-  # Spring Boot стартует 1–3 минуты: liveness включается только после успешного startupProbe
+  # Startup takes 1-3 minutes
   startupProbe:
     httpGet:
       path: /actuator/health
@@ -97,7 +97,7 @@ backend:
             cpu: "1"
             memory: 384Mi
           controlledResources: ["cpu", "memory"]
-          # Меняем только requests: лимиты пропорционально растут и выходят за квоту namespace
+          # Scaling limits would exceed the namespace quota
           controlledValues: RequestsOnly
 
 backend-report:

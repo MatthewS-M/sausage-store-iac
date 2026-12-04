@@ -2,23 +2,21 @@
 vault_image: hashicorp/vault:1.17
 vault_container_name: vault
 vault_port: 8200
-# Тот же Vault на 80: из учебного Kubernetes наружу пускают только 80 и 443
+# Same Vault on port 80: cluster egress is limited to 80/443
 vault_k8s_port: 80
 vault_config_dir: /opt/vault/config
 vault_data_dir: /opt/vault/data
-# Root-токен dev-режима. В CI задаётся переменной VAULT_DEV_ROOT_TOKEN, в репозитории его нет.
+# Set via VAULT_DEV_ROOT_TOKEN in CI
 vault_dev_root_token: "{{ lookup('ansible.builtin.env', 'VAULT_DEV_ROOT_TOKEN') | default('', true) }}"
-# KV v2, из которого backend читает настройки: spring.config.import=vault://kv/sausage-store
+# KV v2 path read by backend (spring.config.import=vault://kv/sausage-store)
 vault_kv_mount: kv
-# Настройки backend, которые он забирает из Vault. Значения совпадают с учебными БД из
-# sausage-store-chart (values.yaml → infra); при необходимости переопределяются переменными окружения.
+# Backend settings, match the databases from sausage-store-chart
 vault_app_path: sausage-store
 vault_app_mongodb_uri_default: mongodb://reports:reportspassword@mongodb:27017/sausage-store
 vault_app_secrets:
   spring.datasource.username: "{{ lookup('ansible.builtin.env', 'SPRING_DATASOURCE_USERNAME') | default('store', true) }}"
   spring.datasource.password: "{{ lookup('ansible.builtin.env', 'SPRING_DATASOURCE_PASSWORD') | default('passwordstore', true) }}"
   spring.data.mongodb.uri: "{{ lookup('ansible.builtin.env', 'SPRING_DATA_MONGODB_URI') | default(vault_app_mongodb_uri_default, true) }}"
-# Токен только на чтение kv/sausage-store для backend в Kubernetes (в CI — VAULT_APP_TOKEN).
-# Пустой — токен не создаётся.
+# Read-only token for kv/sausage-store (VAULT_APP_TOKEN in CI); skipped if empty
 vault_app_policy: sausage-store-read
 vault_app_token: "{{ lookup('ansible.builtin.env', 'VAULT_APP_TOKEN') | default('', true) }}"

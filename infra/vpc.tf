@@ -11,10 +11,9 @@ resource "yandex_vpc_subnet" "infra_subnet" {
   v4_cidr_blocks = [each.value.cidr]
 }
 
-# Весь исходящий трафик разрешён, входящий — только SSH (22) и HTTP Vault (8200).
 resource "yandex_vpc_security_group" "infra_sg" {
   name        = "${var.project}-sg"
-  description = "SSH и Vault снаружи, исходящий трафик без ограничений"
+  description = "Inbound SSH and Vault, all outbound"
   network_id  = yandex_vpc_network.infra_network.id
 
   labels = local.common_labels

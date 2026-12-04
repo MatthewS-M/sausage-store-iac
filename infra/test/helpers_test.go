@@ -12,7 +12,7 @@ import (
 	"github.com/yandex-cloud/go-sdk/iamkey"
 )
 
-// terraformOptions указывает на каталог infra, где уже выполнены init и apply.
+// terraformOptions points to the infra dir where init and apply have already run.
 func terraformOptions(t *testing.T) *terraform.Options {
 	return terraform.WithDefaultRetryableErrors(t, &terraform.Options{
 		TerraformDir: "..",
@@ -20,7 +20,7 @@ func terraformOptions(t *testing.T) *terraform.Options {
 	})
 }
 
-// newSDK создаёт клиент Yandex Cloud по ключу сервисного аккаунта, который CI кладёт в infra/authorized_key.json.
+// newSDK creates a Yandex Cloud client from infra/authorized_key.json.
 func newSDK(t *testing.T, ctx context.Context) *ycsdk.SDK {
 	key, err := iamkey.ReadFromJSONFile("../authorized_key.json")
 	if err != nil {
@@ -37,7 +37,7 @@ func newSDK(t *testing.T, ctx context.Context) *ycsdk.SDK {
 	return sdk
 }
 
-// waitTCP ждёт, пока на адресе откроется TCP-порт: ICMP может быть закрыт группой безопасности.
+// waitTCP waits for a TCP port to open (ICMP may be blocked by the security group).
 func waitTCP(address string, port int, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
 	target := net.JoinHostPort(address, fmt.Sprint(port))
