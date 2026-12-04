@@ -57,7 +57,7 @@ Pipeline is started manually in GitLab (Build → Pipelines → Run pipeline) wi
 | ansible | — | Docker + Vault (dev mode) on the dev VM via `ansible/vault-playbook.yml` |
 | k8s | — | build and push images → package Helm chart and upload it to Nexus (manual) |
 
-- `infra/` — Yandex Cloud: VPC, security group (egress any, ingress 22 and 8200), VMs `dev` (ru-central1-a, preemptible) and `prod` (ru-central1-d): a new cloud has a 2 vCPU per zone quota. State is stored in GitLab Terraform states (http backend, CI jobs authenticate with `CI_JOB_TOKEN`).
+- `infra/` — Yandex Cloud: VPC, security group (egress any, ingress 22 and 8200), VMs `dev` (ru-central1-a, static IP for Vault) and `prod` (ru-central1-d): a new cloud has a 2 vCPU per zone quota. State is stored in GitLab Terraform states (http backend, CI jobs authenticate with `CI_JOB_TOKEN`).
 - `infra/.checkov.yml`, `infra/custom_policies/` — Checkov config (soft-fail) and a custom policy that requires labels on compute instances.
 - `infra/test/` — Terratest: VMs exist, run and accept TCP on 22; prod VM has the expected security group.
 - `ansible/` — roles `docker` and `vault`.
