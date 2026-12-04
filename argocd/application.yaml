@@ -7,12 +7,12 @@ metadata:
   # ArgoCD видит все Helm-релизы кластера, поэтому имя с логином GitLab
   name: sausage-store-s16337957
 spec:
-  project: project-s16337957
+  project: s16337957
   destination:
     server: https://kubernetes.default.svc
-    namespace: <namespace>   # из «Учебных окружений», шаблон r-devops-magistracy-project*
+    namespace: ep-namespace-fd5512289d2c46e68abcbe45-g1   # из «Учебных окружений», в проекте разрешены ep-namespace-*
   source:
-    repoURL: https://nexus.infra.students-projects.ru/repository/<helm-repo>/
+    repoURL: https://nexus.infra.students-projects.ru/repository/s16337957-helm/
     chart: sausage-store
     # CI публикует 1.0.<номер пайплайна>, ArgoCD берёт самую свежую
     targetRevision: 1.0.*
