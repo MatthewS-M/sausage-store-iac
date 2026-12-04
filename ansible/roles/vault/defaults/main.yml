@@ -2,6 +2,8 @@
 vault_image: hashicorp/vault:1.17
 vault_container_name: vault
 vault_port: 8200
+# Тот же Vault на 80: из учебного Kubernetes наружу пускают только 80 и 443
+vault_k8s_port: 80
 vault_config_dir: /opt/vault/config
 vault_data_dir: /opt/vault/data
 # Root-токен dev-режима. В CI задаётся переменной VAULT_DEV_ROOT_TOKEN, в репозитории его нет.

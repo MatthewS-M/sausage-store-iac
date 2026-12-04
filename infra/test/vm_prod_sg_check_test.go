@@ -13,7 +13,7 @@ import (
 )
 
 // TestProdVMHasSecurityGroup проверяет, что у prod-ВМ есть группа безопасности, её имя совпадает с описанным в Terraform,
-// а входящие правила открывают только порты 22 и 8200.
+// а входящие правила открывают только порты 22, 80 и 8200 (80 — Vault для backend из Kubernetes).
 func TestProdVMHasSecurityGroup(t *testing.T) {
 	opts := terraformOptions(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
@@ -42,5 +42,5 @@ func TestProdVMHasSecurityGroup(t *testing.T) {
 			ingressPorts[rule.GetPorts().GetFromPort()] = true
 		}
 	}
-	assert.Equal(t, map[int64]bool{22: true, 8200: true}, ingressPorts)
+	assert.Equal(t, map[int64]bool{22: true, 80: true, 8200: true}, ingressPorts)
 }

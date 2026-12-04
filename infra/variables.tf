@@ -71,6 +71,8 @@ variable "ingress_ports" {
   default = {
     ssh   = 22
     vault = 8200
+    # Из учебного Kubernetes наружу открыты только 80 и 443: backend ходит в Vault через 80
+    vault_k8s = 80
   }
 }
 

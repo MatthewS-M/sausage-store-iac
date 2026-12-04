@@ -45,15 +45,14 @@ spec:
             - sh
             - -c
             - |
-              h=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "http://${VAULT_HOST}:8200/v1/sys/health")
-              k=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "X-Vault-Token: ${VAULT_TOKEN}" "http://${VAULT_HOST}:8200/v1/kv/data/sausage-store")
-              s=$(curl -s -o /dev/null -m 10 -w '%{exitcode}' "telnet://${VAULT_HOST}:22" </dev/null)
-              q=""
-              for port in 80 443 8200 22; do q="${q} pq${port}=$(curl -s -o /dev/null -m 8 -w '%{exitcode}' "http://portquiz.net:${port}/")"; done
-              echo "vault health=${h} kv=${k} vm22_exit=${s}${q}" | tee /dev/termination-log
+              h=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "http://${VAULT_HOST}:${VAULT_PORT}/v1/sys/health")
+              k=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "X-Vault-Token: ${VAULT_TOKEN}" "http://${VAULT_HOST}:${VAULT_PORT}/v1/kv/data/sausage-store")
+              echo "vault health=${h} kv=${k}" | tee /dev/termination-log
           env:
             - name: VAULT_HOST
               value: {{ .Values.global.vault.host }}
+            - name: VAULT_PORT
+              value: {{ .Values.global.vault.port | quote }}
             - name: VAULT_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -99,6 +98,8 @@ spec:
                   key: vault_token
             - name: SPRING_CLOUD_VAULT_HOST
               value: {{ .Values.global.vault.host }}
+            - name: SPRING_CLOUD_VAULT_PORT
+              value: {{ .Values.global.vault.port | quote }}
           securityContext:
 {{ toYaml .Values.global.containerSecurityContext | indent 12 }}
           resources:

@@ -7,6 +7,8 @@ global:
       drop: ["ALL"]
   vault:
     host: 62.84.113.52
+    # Из кластера наружу открыты только 80 и 443, поэтому backend ходит в Vault через 80 (на ВМ тот же Vault, что и на 8200)
+    port: 80
     name: vault
     vaultToken: ""  # задаётся в values приложения ArgoCD, в репозитории токена нет
 
