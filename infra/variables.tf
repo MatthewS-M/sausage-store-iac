@@ -9,7 +9,7 @@ variable "folder_id" {
 }
 
 variable "zone" {
-  description = "Зона доступности"
+  description = "Зона по умолчанию для провайдера"
   type        = string
   default     = "ru-central1-a"
 }
@@ -20,10 +20,17 @@ variable "project" {
   default     = "sausage-store"
 }
 
-variable "subnet_cidr" {
-  description = "CIDR подсети"
-  type        = string
-  default     = "10.10.0.0/24"
+# dev и prod в разных зонах: квота нового облака — 2 vCPU на зону.
+variable "subnets" {
+  description = "Подсети по контурам: зона и CIDR"
+  type = map(object({
+    zone = string
+    cidr = string
+  }))
+  default = {
+    dev  = { zone = "ru-central1-a", cidr = "10.10.0.0/24" }
+    prod = { zone = "ru-central1-b", cidr = "10.11.0.0/24" }
+  }
 }
 
 variable "image_family" {

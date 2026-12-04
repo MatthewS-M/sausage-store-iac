@@ -4,7 +4,7 @@ resource "yandex_compute_instance" "vm_dev" {
   name        = "${var.project}-vm-dev"
   hostname    = "${var.project}-vm-dev"
   platform_id = "standard-v3"
-  zone        = var.zone
+  zone        = var.subnets["dev"].zone
 
   labels = merge(local.common_labels, { env = "dev" })
 
@@ -23,7 +23,7 @@ resource "yandex_compute_instance" "vm_dev" {
   }
 
   network_interface {
-    subnet_id          = yandex_vpc_subnet.infra_subnet.id
+    subnet_id          = yandex_vpc_subnet.infra_subnet["dev"].id
     nat                = true
     security_group_ids = [yandex_vpc_security_group.infra_sg.id]
   }

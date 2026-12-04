@@ -3,10 +3,12 @@ resource "yandex_vpc_network" "infra_network" {
 }
 
 resource "yandex_vpc_subnet" "infra_subnet" {
-  name           = "${var.project}-subnet-${var.zone}"
-  zone           = var.zone
+  for_each = var.subnets
+
+  name           = "${var.project}-subnet-${each.key}"
+  zone           = each.value.zone
   network_id     = yandex_vpc_network.infra_network.id
-  v4_cidr_blocks = [var.subnet_cidr]
+  v4_cidr_blocks = [each.value.cidr]
 }
 
 # Весь исходящий трафик разрешён, входящий — только SSH (22) и HTTP Vault (8200).
