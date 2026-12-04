@@ -36,6 +36,35 @@ spec:
         fsGroup: {{ .Values.runAsUser }}
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # Проверка доступа к Vault до старта Spring: коды ответов (без секретов) видны в status.initContainerStatuses
+        - name: vault-check
+          image: {{ .Values.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          command:
+            - sh
+            - -c
+            - |
+              h=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "http://${VAULT_HOST}:8200/v1/sys/health")
+              k=$(curl -s -o /dev/null -m 10 -w '%{http_code}' -H "X-Vault-Token: ${VAULT_TOKEN}" "http://${VAULT_HOST}:8200/v1/kv/data/sausage-store")
+              echo "vault health=${h} kv=${k}" | tee /dev/termination-log
+          env:
+            - name: VAULT_HOST
+              value: {{ .Values.global.vault.host }}
+            - name: VAULT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.vault.name }}
+                  key: vault_token
+          securityContext:
+{{ toYaml .Values.global.containerSecurityContext | indent 12 }}
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "10m"
+            limits:
+              memory: "64Mi"
+              cpu: "100m"
       containers:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
