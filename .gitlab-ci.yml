@@ -213,7 +213,16 @@ package-helm-chart:
     - helm lint ./sausage-store-chart/
     # Версия чарта растёт с каждым пайплайном: в Nexus не перезаписываем уже опубликованный пакет
     - helm package ./sausage-store-chart/ --version "1.0.${CI_PIPELINE_IID}"
-    - curl --fail -u "${NEXUS_HELM_REPO_USER}:${NEXUS_HELM_REPO_PASSWORD}" "${NEXUS_HELM_REPO%/}/" --upload-file sausage-store-*.tgz
+    # Nexus стоит за OAuth-прокси: редирект на логин curl --fail считает успехом, поэтому проверяем код явно
+    - |
+      CHART=$(ls sausage-store-*.tgz)
+      CODE=$(curl -s -o upload.log -w '%{http_code}' -u "${NEXUS_HELM_REPO_USER}:${NEXUS_HELM_REPO_PASSWORD}" \
+        --upload-file "${CHART}" "${NEXUS_HELM_REPO%/}/${CHART}")
+      echo "upload ${CHART}: HTTP ${CODE}"
+      case "${CODE}" in 2??) ;; *) cat upload.log; exit 1 ;; esac
+    - |
+      curl -sf -u "${NEXUS_HELM_REPO_USER}:${NEXUS_HELM_REPO_PASSWORD}" "${NEXUS_HELM_REPO%/}/index.yaml" \
+        | grep -E "^ +version: 1\.0\.${CI_PIPELINE_IID}$"
   artifacts:
     paths:
       - sausage-store-*.tgz
