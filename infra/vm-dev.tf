@@ -16,6 +16,10 @@ resource "yandex_compute_instance" "vm_dev" {
 
   allow_stopping_for_update = true
 
+  scheduling_policy {
+    preemptible = false
+  }
+
   labels = merge(local.common_labels, { env = "dev" })
 
   resources {
