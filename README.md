@@ -40,7 +40,7 @@ Then open your browser and go to [http://localhost](http://localhost)
 | What | Link |
 |---|---|
 | GitLab project (pipelines, Terraform state) | https://cloud-services-engineer.gitlab.students-projects.ru/s16337957/sausage-store |
-| Vault (dev VM) | `http://62.84.113.52:8200` |
+| Vault (dev VM) | `http://51.250.65.100:8200` |
 | Helm repository in Nexus | https://nexus.infra.students-projects.ru/repository/s16337957-helm/ |
 | ArgoCD application | https://argocd.infra.students-projects.ru/applications/argocd/sausage-store-s16337957 |
 | Running app (Ingress) | https://sausage-s16337957.2sem.students-projects.ru |
@@ -69,6 +69,6 @@ CI/CD variables: `AUTHORIZED_KEY` (base64 of the service account key), `TF_VAR_s
 The `ansible` run also puts the backend settings into Vault (KV v2 mount `kv`, path `sausage-store`: `spring.datasource.username`, `spring.datasource.password`, `spring.data.mongodb.uri`) and creates the backend token `VAULT_APP_TOKEN` with a read-only policy on this path. Check by hand:
 
 ```bash
-export VAULT_ADDR=http://62.84.113.52:8200 VAULT_TOKEN=<root-token>
+export VAULT_ADDR=http://51.250.65.100:8200 VAULT_TOKEN=<root-token>
 vault kv get kv/sausage-store
 ```

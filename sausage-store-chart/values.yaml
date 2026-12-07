@@ -6,7 +6,7 @@ global:
     capabilities:
       drop: ["ALL"]
   vault:
-    host: 62.84.113.52
+    host: 51.250.65.100
     # Cluster egress is limited to 80/443, Vault is also published on 80
     port: 80
     name: vault
